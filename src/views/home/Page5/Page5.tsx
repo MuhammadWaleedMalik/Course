@@ -5,7 +5,7 @@ import { useRef, useEffect, useState } from 'react';
 
 const Page5 = () => {
   const imageDivRef = useRef(null);
-  const imageRef = useRef(null);
+  const imageRef = useRef<HTMLImageElement | null>(null);
   const containerRef = useRef(null);
   const [imagesLoaded, setImagesLoaded] = useState(false);
 

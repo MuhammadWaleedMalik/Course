@@ -6,77 +6,49 @@ import Footer from './components/Layout/Footer/Footer';
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
 import Stairs from './components/Stairs/Stairs';
 import LoadingSpinner from './components/LoadingSpinner/LoadingSpinner';
-import Courses from './pages/Courses/Courses';
+import Courses from './views/Courses/Courses';
 
 // Lazy load heavy components
-const Home = lazy(() => import('./pages/home/Home'));
-const FAQs = lazy(() => import('./pages/FAQs/Faqs'));
-const Terms = lazy(() => import('./pages/Terms/Terms'));
-const Privacy = lazy(() => import('./pages/Privacy/Privacy'));
-const CookiePolicy = lazy(() => import('./pages/Cookies/Cookies'));
-const Blog = lazy(() => import('./pages/Blog/Blog'));
-const BlogPost = lazy(() => import('./pages/Blog/BlogPage/BlogPost'));
-const AlumniPage = lazy(() => import('./pages/Alumini/Alumini'));
-const AlumniPost = lazy(() => import('./pages/Alumini/AluminPage/AluminiPost'));
-const Signup = lazy(() => import('./pages/Signup/Signup'));
-const Login = lazy(() => import('./pages/Login/Login'));
-const Aboutus = lazy(() => import('./pages/Aboutus/Aboutus'));
-const Roadmap = lazy(() => import('./pages/Roadmap/Roadmap'));
-const Pricing = lazy(() => import('./pages/Pricing/Pricing'));
-const StudentDashboard = lazy(() => import('./pages/StudentDashboard/StudentDashboard'));
-const VideoUploadPage = lazy(() => import('./pages/StudentDashboard/UploadVideo/VideoUploadPage'));
-const BackendCourse = lazy(() => import('./pages/StudentDashboard/BackendCourse/BackendCourse'));
-const FrontendCourse = lazy(() => import('./pages/StudentDashboard/FrontendCourse/FrontendCourse'));
-const AssignmentUploadPage = lazy(() => import('./pages/StudentDashboard/UploadAssignment/AssignmentUploadPage'));
-const Contact = lazy(() => import('./pages/Contact/Contact'));
-const AdminDashboard = lazy(() => import('./pages/AdminDashboard/AdminDashboard'));
-const Collaborators = lazy(() => import('./pages/Collaborators/Collaborators'));
+const Home = lazy(() => import('./views/home/Home'));
+const FAQs = lazy(() => import('./views/FAQs/Faqs'));
+const Terms = lazy(() => import('./views/Terms/Terms'));
+const Privacy = lazy(() => import('./views/Privacy/Privacy'));
+const CookiePolicy = lazy(() => import('./views/Cookies/Cookies'));
+const Blog = lazy(() => import('./views/Blog/Blog'));
+const BlogPost = lazy(() => import('./views/Blog/BlogPage/BlogPost'));
+const AlumniPage = lazy(() => import('./views/Alumini/Alumini'));
+const AlumniPost = lazy(() => import('./views/Alumini/AluminPage/AluminiPost'));
+const Signup = lazy(() => import('./views/Signup/Signup'));
+const Login = lazy(() => import('./views/Login/Login'));
+const Aboutus = lazy(() => import('./views/Aboutus/Aboutus'));
+const Roadmap = lazy(() => import('./views/Roadmap/Roadmap'));
+const Pricing = lazy(() => import('./views/Pricing/Pricing'));
+const StudentDashboard = lazy(() => import('./views/StudentDashboard/StudentDashboard'));
+const VideoUploadPage = lazy(() => import('./views/StudentDashboard/UploadVideo/VideoUploadPage'));
+const BackendCourse = lazy(() => import('./views/StudentDashboard/BackendCourse/BackendCourse'));
+const FrontendCourse = lazy(() => import('./views/StudentDashboard/FrontendCourse/FrontendCourse'));
+const AssignmentUploadPage = lazy(() => import('./views/StudentDashboard/UploadAssignment/AssignmentUploadPage'));
+const Contact = lazy(() => import('./views/Contact/Contact'));
+const AdminDashboard = lazy(() => import('./views/AdminDashboard/AdminDashboard'));
+const Collaborators = lazy(() => import('./views/Collaborators/Collaborators'));
 
 // Define TypeScript interface for LocomotiveScroll
-interface LocomotiveScrollInstance {
-  destroy: () => void;
-  update: () => void;
-  start: () => void;
-  stop: () => void;
-  scrollTo: (target: string | number | HTMLElement, options?: object) => void;
-}
-
-// Custom hook to handle LocomotiveScroll with TypeScript
 const useLocomotiveScroll = () => {
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
-  const locomotiveScroll = useRef<LocomotiveScrollInstance | null>(null);
+  const locomotiveScroll = useRef<InstanceType<typeof import('locomotive-scroll').default> | null>(null);
 
   useEffect(() => {
-    // Only initialize on client-side
-    if (typeof window !== 'undefined' && scrollRef.current) {
-      import('locomotive-scroll').then((LocomotiveScrollModule) => {
-        const LocomotiveScroll = LocomotiveScrollModule.default;
-        
-        // Initialize LocomotiveScroll
-        locomotiveScroll.current = new LocomotiveScroll({
-          smooth: true,
-          element: scrollRef.current,
-          lerp: 0.1,
-          multiplier: 1,
-          smartphone: {
-            smooth: true,
-          },
-          tablet: {
-            smooth: true,
-          },
-        }) as any;
-
-        // Update scroll on route change
-        setTimeout(() => {
-          locomotiveScroll.current?.start();
-          locomotiveScroll.current?.update();
-        }, 300);
-      });
+    let active = true;
+    if (scrollRef.current) {
+      import('locomotive-scroll').then(({ default: LocomotiveScroll }) => {
+        if (!active) return;
+        locomotiveScroll.current = new LocomotiveScroll({ lenisOptions: { lerp: 0.1 } });
+        locomotiveScroll.current.resize();
+      }).catch(() => {});
     }
-
-    // Cleanup on unmount or route change
     return () => {
+      active = false;
       if (locomotiveScroll.current) {
         locomotiveScroll.current.destroy();
         locomotiveScroll.current = null;

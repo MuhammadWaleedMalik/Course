@@ -1,3 +1,4 @@
+import { useCourseProgress } from '../../hooks/useCourseProgress';
 
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
@@ -34,18 +35,11 @@ const mockBackendVideoCount = 6; // Matches previous mockBackendVideos
 
 const StudentDashboard: React.FC = () => {
   const [studentInfo] = useState<StudentInfo>(mockStudentData);
-  const [completedFrontendVideos, setCompletedFrontendVideos] = useState<string[]>([]);
-  const [completedBackendVideos, setCompletedBackendVideos] = useState<string[]>([]);
+  const { progress: { frontend: completedFrontendVideos, backend: completedBackendVideos }, progressError } = useCourseProgress();
   const [daysUntilPayment, setDaysUntilPayment] = useState(0);
   const [zoomLink] = useState<string | null>(null); // Placeholder for Zoom link
 
   useEffect(() => {
-    // Load completed videos from localStorage
-    const savedFrontend = JSON.parse(localStorage.getItem('completedFrontendVideos') || '[]');
-    const savedBackend = JSON.parse(localStorage.getItem('completedBackendVideos') || '[]');
-    setCompletedFrontendVideos(savedFrontend);
-    setCompletedBackendVideos(savedBackend);
-
     // Calculate days until next payment
     const nextPaymentDate = new Date(studentInfo.nextPaymentDate);
     const today = new Date();
@@ -69,6 +63,7 @@ const StudentDashboard: React.FC = () => {
 
   return (
     <div className="student-dashboard">
+      {progressError && <p role="status">{progressError}</p>}
       {/* Header */}
       <header className="dashboard-header">
         <h1>Student Dashboard</h1>

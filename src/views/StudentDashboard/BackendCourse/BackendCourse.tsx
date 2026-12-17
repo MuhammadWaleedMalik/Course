@@ -1,7 +1,7 @@
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
+import { useCourseProgress } from '../../../hooks/useCourseProgress';
 import './BackendCourse.scss';
-import VideoPlayer from '../../../components/Buttons/VideoPlayer/VideoPlayer';
 
 // Define types
 interface Video {
@@ -33,26 +33,12 @@ const reactResources: ResourceLink[] = [
 ];
 
 const BackendCourse: React.FC = () => {
-  const [completedVideos, setCompletedVideos] = useState<string[]>([]);
+  const { progress: savedProgress, completeLesson, progressError } = useCourseProgress();
+  const completedVideos = savedProgress.backend;
   const totalVideos = mockBackendVideos.length;
   const progress = totalVideos > 0 ? Math.round((completedVideos.length / totalVideos) * 100) : 0;
 
-  const handleVideoComplete = (videoId: string) => {
-    if (!completedVideos.includes(videoId)) {
-      setCompletedVideos([...completedVideos, videoId]);
-    }
-  };
-
-  useEffect(() => {
-    // Load completed videos from localStorage for persistence
-    const savedCompleted = JSON.parse(localStorage.getItem('completedBackendVideos') || '[]');
-    setCompletedVideos(savedCompleted);
-  }, []);
-
-  useEffect(() => {
-    // Save to localStorage
-    localStorage.setItem('completedBackendVideos', JSON.stringify(completedVideos));
-  }, [completedVideos]);
+  const handleVideoComplete = (videoId: string) => { void completeLesson('backend', videoId); };
 
   return (
     <div className="backend-course">
@@ -65,6 +51,7 @@ const BackendCourse: React.FC = () => {
       {/* Simple Heading */}
       <h1>BACKEND BY WALEED</h1>
 
+      {progressError && <p role="status">{progressError}</p>}
       {/* Overall Progress Bar */}
       <div className="progress-bar-container">
         <h3>Course Progress: {progress}%</h3>
@@ -82,13 +69,7 @@ const BackendCourse: React.FC = () => {
             <li key={video.id} className="video-item">
               <span className="video-title">{video.title}</span>
               {completedVideos.includes(video.id) && <span className="checkmark">✓</span>}
-              <VideoPlayer
-                src={video.videoUrl}
-                containerClassName="video-player-button"
-                playButtonSize={60}
-                initialText=""
-                onComplete={() => handleVideoComplete(video.id)}
-              />
+              <video src={video.videoUrl} controls preload="metadata" className="video-player-button" onEnded={() => handleVideoComplete(video.id)} />
             </li>
           ))}
         </ul>

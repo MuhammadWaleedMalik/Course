@@ -9,7 +9,7 @@ const Page6: React.FC = () => {
     animate: {
       x: '-100%',
       transition: {
-        ease: 'linear',
+        ease: 'linear' as const,
         duration: 42, // Adjusted for readability
         repeat: Infinity,
       },

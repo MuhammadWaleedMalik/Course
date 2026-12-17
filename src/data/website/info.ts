@@ -1,10 +1,10 @@
   import { WebsiteInfo } from '../../types';
 
 export const websiteInfo: WebsiteInfo = {
-  name: "Course Craft",
+  name: "semebl.net",
   slogan: "LEARN. CODE. EARN.",
   logo: "./images/assests/logo.png",
-  favicon: "./images/assests/logo.png",
+  favicon: '/semebl.png',
   linkedin : "https://www.linkedin.com/in/muhammad-ali-abbas-khan-417852306/" ,
   instagram : "https://www.instagram.com/aliabbaskhan07/?hl=en" , 
   mail      : "pythoncoderexpert@gmail.com" ,

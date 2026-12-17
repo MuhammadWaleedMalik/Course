@@ -27,6 +27,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
   const [clicked, setClicked] = useState(false);
   const [player, setPlayer] = useState<any>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const morphRef = useRef<gsap.core.Tween | null>(null);
   const videoWrapperRef = useRef<HTMLDivElement>(null);
   const youtubeVideoRef = useRef<HTMLIFrameElement>(null);
   const playTriangleSvgRef = useRef<SVGSVGElement>(null);
@@ -84,7 +85,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
         paused: true
       }).progress(1).pause(0);
 
-      containerRef.current!.morph = morph;
+      morphRef.current = morph;
     }
 
     return () => {
@@ -153,7 +154,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
       setClicked(true);
       gsap.to(buttonCircleSvgRef.current, { scale: getScale(), opacity: 0.8, duration: 0.2 });
       gsap.to(buttonCircleRef.current, { fill: '#333333', duration: 0.5 });
-      containerRef.current.morph.play();
+      morphRef.current?.play();
       gsap.to(playTriangleSvgRef.current, {
         width: window.innerWidth,
         height: window.innerHeight,
@@ -166,7 +167,7 @@ const VideoPlayer: React.FC<VideoPlayerProps> = ({
     } else {
       setClicked(false);
       gsap.to(buttonCircleSvgRef.current, { scale: 1, duration: 0.5 });
-      containerRef.current.morph.reverse();
+      morphRef.current?.reverse();
       gsap.to(buttonCircleRef.current, { fill: '#DDDDDD', duration: 0.5 });
       gsap.to(playTriangleSvgRef.current, {
         width: containerRef.current.offsetWidth,

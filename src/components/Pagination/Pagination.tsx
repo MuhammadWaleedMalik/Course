@@ -116,9 +116,10 @@ const Pagination: React.FC<PaginationProps> = ({
       curLink = linkIndex;
     };
 
-    pagLinks.forEach((link, i) => {
-      link.addEventListener('click', (e) => onPagLinkClick(e, i, pageRange.start + i));
-      link.rect = link.getBoundingClientRect();
+    const handlers = pagLinks.map((link, i) => {
+      const handler = (event: MouseEvent) => onPagLinkClick(event, i, pageRange.start + i);
+      link.addEventListener('click', handler);
+      return handler;
     });
 
     pagContainerRect = pagContainer.getBoundingClientRect();
@@ -126,8 +127,9 @@ const Pagination: React.FC<PaginationProps> = ({
     yDest = svgRect.top - 44;
 
     gsap.set(pagLinks[curLink], { color: "#FFF" });
-    gsap.set(pagIndicator, { autoAlpha: 1, x: pagLinks[curLink].rect.left - pagContainerRect.left });
-    gsap.set(handSVG, { autoAlpha: 1, rotation: 0, x: pagLinks[curLink].rect.left - pagContainerRect.left - 251, y: yDistance });
+    const currentLeft = pagLinks[curLink].getBoundingClientRect().left - pagContainerRect.left;
+    gsap.set(pagIndicator, { autoAlpha: 1, x: currentLeft });
+    gsap.set(handSVG, { autoAlpha: 1, rotation: 0, x: currentLeft - 251, y: yDistance });
     gsap.set(fingerBG, { morphSVG: fingerBGB });
     gsap.set(fingerBorder, { morphSVG: fingerBorderB });
     gsap.set(fingernail1, { morphSVG: fingernail1B });
@@ -136,10 +138,10 @@ const Pagination: React.FC<PaginationProps> = ({
     const handleResize = () => {
       pagContainerRect = pagContainer.getBoundingClientRect();
       pagLinks.forEach((link, i) => {
-        link.rect = link.getBoundingClientRect();
         if (i === curLink) {
-          gsap.set(pagIndicator, { x: link.rect.left - pagContainerRect.left });
-          gsap.set(handSVG, { x: link.rect.left - pagContainerRect.left - 251 });
+          const left = link.getBoundingClientRect().left - pagContainerRect.left;
+          gsap.set(pagIndicator, { x: left });
+          gsap.set(handSVG, { x: left - 251 });
         }
       });
     };
@@ -148,7 +150,7 @@ const Pagination: React.FC<PaginationProps> = ({
 
     return () => {
       pagLinks.forEach((link, i) => {
-        link.removeEventListener('click', (e) => onPagLinkClick(e, i, pageRange.start + i));
+        link.removeEventListener('click', handlers[i]);
       });
       window.removeEventListener('resize', handleResize);
     };
@@ -167,7 +169,7 @@ const Pagination: React.FC<PaginationProps> = ({
           key={pageRange.start + i}
           className={`pag-link ${currentPage === pageRange.start + i ? 'active' : ''}`}
           href="#"
-          ref={(el) => (linksRef.current[i] = el)}
+          ref={(el) => { linksRef.current[i] = el; }}
         >
           {pageRange.start + i}
         </a>
